@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Villa Resorts — Sales Reference Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',system-ui,sans-serif;background:#f5f3ef;color:#1a1a1a;padding:20px 24px}
+h1{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;letter-spacing:-.5px;margin-bottom:4px}
+.sub{font-size:13px;color:#7a7670;margin-bottom:20px}
+.badge{display:inline-block;background:#e4f4ed;color:#1a7a5e;font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;margin-left:8px}
+input[name="tab"]{display:none}
+.tabs{display:flex;gap:4px;border-bottom:2px solid #e2ddd6}
+.tabs label{padding:10px 20px;font-size:13px;font-weight:500;cursor:pointer;background:transparent;color:#555;border-radius:8px 8px 0 0;transition:all .15s;border-bottom:2px solid transparent}
+.tabs label:hover{background:#f0ede8}
+#tab1:checked~.tabs label[for="tab1"],#tab2:checked~.tabs label[for="tab2"],#tab3:checked~.tabs label[for="tab3"],#tab4:checked~.tabs label[for="tab4"],#tab5:checked~.tabs label[for="tab5"]{background:#1a1a1a;color:#fff;font-weight:700;border-bottom-color:#1a1a1a}
+.panel{display:none;background:#fff;border:1px solid #e2ddd6;border-top:none;border-radius:0 0 14px 14px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+#tab1:checked~#p1,#tab2:checked~#p2,#tab3:checked~#p3,#tab4:checked~#p4,#tab5:checked~#p5{display:block}
+input[name="resort"],input[name="resort2"],input[name="resort3"],input[name="resort4"]{display:none}
+.resort-chips{display:flex;gap:8px;margin-bottom:20px}
+.resort-chips label{padding:7px 16px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;border:1.5px solid #ccc;background:#fff;color:#555}
+.resort-chips label.ri{border-color:#1a7a5e;color:#1a7a5e}.resort-chips label.vp{border-color:#c06518;color:#c06518}.resort-chips label.vn{border-color:#3960a0;color:#3960a0}
+.resort-content{display:none}
+#r-ri:checked~#p1 .ri-content,#r-vp:checked~#p1 .vp-content,#r-vn:checked~#p1 .vn-content{display:block}
+#r2-ri:checked~#p2 .ri-content,#r2-vp:checked~#p2 .vp-content,#r2-vn:checked~#p2 .vn-content{display:block}
+#r3-ri:checked~#p3 .ri-content,#r3-vp:checked~#p3 .vp-content,#r3-vn:checked~#p3 .vn-content{display:block}
+#r4-ri:checked~#p4 .ri-content,#r4-vp:checked~#p4 .vp-content,#r4-vn:checked~#p4 .vn-content{display:block}
+#r-ri:checked~#p1 label[for="r-ri"],#r2-ri:checked~#p2 label[for="r2-ri"],#r3-ri:checked~#p3 label[for="r3-ri"],#r4-ri:checked~#p4 label[for="r4-ri"]{background:#1a7a5e;color:#fff}
+#r-vp:checked~#p1 label[for="r-vp"],#r2-vp:checked~#p2 label[for="r2-vp"],#r3-vp:checked~#p3 label[for="r3-vp"],#r4-vp:checked~#p4 label[for="r4-vp"]{background:#c06518;color:#fff}
+#r-vn:checked~#p1 label[for="r-vn"],#r2-vn:checked~#p2 label[for="r2-vn"],#r3-vn:checked~#p3 label[for="r3-vn"],#r4-vn:checked~#p4 label[for="r4-vn"]{background:#3960a0;color:#fff}
+.card{border-radius:12px;overflow:hidden;margin-bottom:16px}
+.card-head{padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.card-body{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+.label{font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:1px}
+.val{font-size:13px;margin-top:2px}
+.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:9px 12px;font-size:10px;font-weight:700;text-align:left;background:#faf8f5;border-bottom:2px solid #e2ddd6;color:#555;letter-spacing:.3px;position:sticky;top:0;z-index:2}
+td{padding:8px 12px;border-bottom:1px solid #f0ede8}
+tr:nth-child(even){background:#faf9f7}
+.tdr{text-align:right;font-weight:600;font-family:'DM Sans',monospace}
+.strike{color:#aaa;text-decoration:line-through;font-weight:400;margin-right:4px}
+.disc{display:inline-block;padding:2px 8px;border-radius:8px;font-weight:700;font-size:10px}
+.section{margin-top:20px;border:1px solid #e2ddd6;border-radius:12px;overflow:hidden}
+.section-head{padding:12px 20px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}
+.section-body{padding:16px 20px;font-size:13px;color:#444;line-height:1.7}
+.info{margin-top:12px;padding:10px 14px;border-radius:8px;background:#fef9ee;border:1px solid #eed9a0;font-size:11px;color:#777;line-height:1.6}
+.ri-bg{background:#e4f4ed}.vp-bg{background:#fef0e2}.vn-bg{background:#e8eff9}
+.ri-c{color:#1a7a5e}.vp-c{color:#c06518}.vn-c{color:#3960a0}
+.ri-border{border:1px solid #1a7a5e33}.vp-border{border:1px solid #c0651833}.vn-border{border:1px solid #3960a033}
+.code-tag{font-size:11px;font-weight:700;padding:3px 10px;border-radius:6px;color:#fff;margin-left:10px}
+.trf-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.trf-deal{margin-bottom:10px;padding:10px 14px;border-radius:8px;background:#fff;border:1px solid #eee}
+.supp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+/* Rate Finder */
+.finder-wrap{max-width:100%}
+.finder-form{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;padding:20px;background:#faf8f5;border-radius:12px;border:1px solid #e2ddd6;margin-bottom:20px}
+.ff{display:flex;flex-direction:column;gap:4px}
+.ff label{font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:1px}
+.ff select,.ff input[type="date"],.ff input[type="number"]{padding:9px 12px;border:1.5px solid #e2ddd6;border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;background:#fff;outline:none;min-width:140px}
+.ff select:focus,.ff input:focus{border-color:#1a7a5e}
+.search-btn{padding:10px 28px;background:#1a1a1a;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;height:40px;margin-top:auto}
+.search-btn:hover{background:#333}
+.res-card{border:1px solid #e2ddd6;border-radius:12px;overflow:hidden;margin-bottom:16px}
+.res-head{padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.res-tag{font-size:10px;font-weight:700;padding:3px 10px;border-radius:8px}
+.offer-tag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:6px;color:#fff;margin-left:6px}
+.room-row{display:grid;grid-template-columns:1fr;border-bottom:1px solid #f0ede8;padding:14px 20px;transition:background .1s}
+.room-row:hover{background:#faf8f5}
+.room-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.room-name{font-weight:700;font-size:14px}
+.room-meta{font-size:11px;color:#999}
+.room-price{text-align:right}
+.room-total{font-size:18px;font-weight:700}
+.room-pn{font-size:11px;color:#888}
+.room-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed #e8e5e0}
+.rd-item{font-size:11px;color:#666;line-height:1.4}
+.rd-item strong{color:#333;display:block;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#999;margin-bottom:1px}
+.rd-val{font-weight:600;font-size:13px;color:#333}
+.best-tag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:6px;background:#e4f4ed;color:#1a7a5e;margin-left:8px}
+.match-tag{font-size:9px;font-weight:600;padding:2px 6px;border-radius:4px;background:#fef0e2;color:#c06518;margin-left:6px}
+.summary-bar{display:flex;gap:16px;flex-wrap:wrap;padding:14px 20px;background:#faf8f5;border-top:1px solid #e2ddd6;font-size:12px;color:#666}
+.summary-bar div{display:flex;align-items:center;gap:4px}
+.no-res{padding:60px;text-align:center;color:#aaa;font-size:14px}
+.filter-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-chip{padding:5px 14px;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid #ddd;background:#fff;color:#555;font-family:inherit}
+.filter-chip.on{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.compare-box{margin-top:16px;border:1px solid #e2ddd6;border-radius:12px;overflow:hidden}
+.compare-head{padding:12px 20px;background:#faf8f5;border-bottom:1px solid #e2ddd6;font-weight:700;font-size:13px}
+
+@media print {
+  body { background: #fff !important; padding: 10px !important; }
+  .tabs, .finder-form, .filter-row, #filter-bar, #search-summary, #results, 
+  #compare-bar, .tab-btn, .resort-chips, .panel, input[name="tab"], 
+  input[name="resort"], input[name="resort2"], input[name="resort3"], input[name="resort4"],
+  .quote-actions, .quote-comments, .modal-close { display: none !important; }
+  .modal-overlay { position: static !important; background: none !important; padding: 0 !important; display: block !important; }
+  .modal-box { box-shadow: none !important; max-height: none !important; border: none !important; }
+  .modal-head { border-bottom: 2px solid #333 !important; }
+  #quote-modal { display: block !important; }
+  #quote-modal .modal-overlay { display: block !important; }
+  #quote-content { display: block !important; }
+  table { page-break-inside: avoid; }
+  .header, .sub { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<h1>Villa Resorts — Sales Reference Dashboard</h1>
+<div class="sub">Contract Rates · Active Offers · Transfers · Agent Deals · Rate Finder · G1D26 <span class="badge">✓ Updated: 1 Apr 2026</span></div>
+
+<input type="radio" name="tab" id="tab1" checked>
+<input type="radio" name="tab" id="tab2">
+<input type="radio" name="tab" id="tab3">
+<input type="radio" name="tab" id="tab4">
+<input type="radio" name="tab" id="tab5">
+<input type="radio" name="resort" id="r-ri" checked><input type="radio" name="resort" id="r-vp"><input type="radio" name="resort" id="r-vn">
+<input type="radio" name="resort2" id="r2-ri" checked><input type="radio" name="resort2" id="r2-vp"><input type="radio" name="resort2" id="r2-vn">
+<input type="radio" name="resort3" id="r3-ri" checked><input type="radio" name="resort3" id="r3-vp"><input type="radio" name="resort3" id="r3-vn">
+<input type="radio" name="resort4" id="r4-ri" checked><input type="radio" name="resort4" id="r4-vp"><input type="radio" name="resort4" id="r4-vn">
+
+<div class="tabs">
+  <label for="tab1">📋 Offers</label>
+  <label for="tab2">💰 Rates</label>
+  <label for="tab3">✈️ Transfers</label>
+  <label for="tab4">🏷️ Agents</label>
+  <label for="tab5">🔍 Rate Finder</label>
+</div>
+
+<!-- ═══ TABS 1-4 stay same as before (pure CSS) ═══ -->
+<div class="panel" id="p1">
+  <div class="resort-chips">
+    <label for="r-ri" class="ri">Royal Island</label>
+    <label for="r-vp" class="vp">Villa Park</label>
+    <label for="r-vn" class="vn">Villa Nautica</label>
+  </div>
+
+  <!-- RI Offers -->
+  <div class="ri-content resort-content">
+    <div class="card ri-border"><div class="card-head ri-bg"><div><span class="ri-c" style="font-size:16px;font-weight:700">Winter Flash</span><span class="code-tag" style="background:#1a7a5e">WFLSZ</span></div><span style="font-size:11px;color:#777">All Markets</span></div>
+      <div class="card-body"><div><div class="label">Book Window</div><div class="val" style="font-weight:600">11 Mar – 13 Apr</div></div><div><div class="label">Stay Period</div><div class="val" style="font-weight:600">11 Mar – 13 Apr</div></div><div><div class="label">Room Discounts</div><div class="val">25% all categories</div></div><div><div class="label">AI Supplements</div><div class="val">$60 AI / $125 PAI</div></div><div class="full"><div class="label">Transfer Deal</div><div class="val ri-c" style="font-weight:600">Two-Way Free Domestic Transfer (MLOS 7N)</div></div><div><div class="label">Kids</div><div class="val">Up to 2 kids free (sharing, same meal plan)</div></div><div><div class="label">Extras</div><div class="val" style="font-size:12px;color:#666">Kids Stay & Eat Free · Complimentary services</div></div></div></div>
+
+    <div class="card ri-border"><div class="card-head ri-bg"><div><span class="ri-c" style="font-size:16px;font-weight:700">Summer Special</span><span class="code-tag" style="background:#1a7a5e">SUM26T</span></div><span style="font-size:11px;color:#777">All Markets</span></div>
+      <div class="card-body"><div><div class="label">Book Window</div><div class="val" style="font-weight:600">16 Mar – 30 Apr</div></div><div><div class="label">Stay Period</div><div class="val" style="font-weight:600">14 Apr – 31 Oct</div></div><div><div class="label">Room Discounts</div><div class="val">25% all categories</div></div><div><div class="label">AI Supplements</div><div class="val">$60 AI / $125 PAI</div></div><div class="full"><div class="label">Transfer Deal</div><div class="val ri-c" style="font-weight:600">Two-Way Free Domestic Transfer (MLOS 7N, 14 Apr – 31 Oct)</div></div><div><div class="label">Kids</div><div class="val">Up to 2 kids free</div></div><div><div class="label">Extras</div><div class="val" style="font-size:12px;color:#666">Kids Stay & Eat Free · Complimentary services</div></div></div></div>
+  </div>
+
+  <!-- VP Offers -->
+  <div class="vp-content resort-content">
+    <div class="card vp-border"><div class="card-head vp-bg"><div><span class="vp-c" style="font-size:16px;font-weight:700">Winter Flash</span><span class="code-tag" style="background:#c06518">WFLSX</span></div><span style="font-size:11px;color:#777">Excl IN/CN/ME/SEA</span></div>
+      <div class="card-body"><div><div class="label">Book Window</div><div class="val" style="font-weight:600">1 Mar – 13 Apr</div></div><div><div class="label">Stay Period</div><div class="val" style="font-weight:600">1 Mar – 13 Apr</div></div><div><div class="label">Room Discounts</div><div class="val">20% std / 35% pool / 30% water</div></div><div><div class="label">AI Supplements</div><div class="val">$60 AI / $115 PAI</div></div><div class="full"><div class="label">Transfer Deal</div><div class="val vp-c" style="font-weight:600">One-Way Free Domestic (MLOS 7N) + Seaplane $350 RT</div></div><div><div class="label">Kids</div><div class="val">Up to 2 kids free</div></div><div><div class="label">Extras</div><div class="val" style="font-size:12px;color:#666">Easter Transfer combinable (TRF2) · Kids Stay & Eat Free</div></div></div></div>
+
+    <div class="card vp-border"><div class="card-head vp-bg"><div><span class="vp-c" style="font-size:16px;font-weight:700">Easter Transfer</span><span class="code-tag" style="background:#c06518">TRF2</span></div><span style="font-size:11px;color:#777">Excl IN/CN/ME/SEA</span></div>
+      <div class="card-body"><div><div class="label">Book Window</div><div class="val" style="font-weight:600">11 Mar – 31 Mar</div></div><div><div class="label">Arrivals</div><div class="val" style="font-weight:600">11 Mar – 13 Apr</div></div><div class="full"><div class="label">Transfer Deal</div><div class="val vp-c" style="font-weight:600">Two-Way Free Domestic (MLOS 7N) + Seaplane $350 RT (children 50%)</div></div><div class="full"><div class="label">Note</div><div class="val" style="font-size:12px;color:#666">Combinable with Winter Flash Offer</div></div></div></div>
+
+    <div class="card vp-border"><div class="card-head vp-bg"><div><span class="vp-c" style="font-size:16px;font-weight:700">Summer Special</span><span class="code-tag" style="background:#c06518">SUM26T</span></div><span style="font-size:11px;color:#777">Excl IN/CN/ME/SEA</span></div>
+      <div class="card-body"><div><div class="label">Book Window</div><div class="val" style="font-weight:600">16 Mar – 30 Apr</div></div><div><div class="label">Stay Period</div><div class="val" style="font-weight:600">14 Apr – 31 Oct</div></div><div><div class="label">Room Discounts</div><div class="val">25% std / 35% pool / 30% water</div></div><div><div class="label">AI Supplements</div><div class="val">$60 AI / $115 PAI</div></div><div class="full"><div class="label">Transfer Deal</div><div class="val vp-c" style="font-weight:600">One-Way Free Domestic (MLOS 7N, 14 Apr – 31 Oct)</div></div><div><div class="label">Kids</div><div class="val">Up to 2 kids free</div></div><div><div class="label">Extras</div><div class="val" style="font-size:12px;color:#666">Seaplane per contract · Kids Stay & Eat Free</div></div></div></div>
+  </div>
+
+  <!-- VN Offers -->
+  <div class="vn-content resort-content">
+    <div class="card vn-border"><div class="card-head vn-bg"><div><span class="vn-c" style="font-size:16px;font-weight:700">Winter Flash</span><span class="code-tag" style="background:#3960a0">WFLSZ</span></div><span style="font-size:11px;color:#777">Excl IN/CN/ME/SEA</span></div>
+      <div class="card-body"><div><div class="label">Book Window</div><div class="val" style="font-weight:600">27 Mar – 13 Apr</div></div><div><div class="label">Stay Period</div><div class="val" style="font-weight:600">27 Mar – 13 Apr</div></div><div><div class="label">Room Discounts</div><div class="val">25% beach / 35% pool / 30% water</div></div><div><div class="label">AI Supplements</div><div class="val">$60 AI / $115 PAI</div></div><div class="full"><div class="label">Transfer Deal</div><div class="val vn-c" style="font-weight:600">Two-Way Free Speedboat (MLOS 7N)</div></div><div><div class="label">Kids</div><div class="val">Up to 2 kids free</div></div><div><div class="label">Extras</div><div class="val" style="font-size:12px;color:#666">Kids Stay & Eat Free · Complimentary services</div></div></div></div>
+
+    <div class="card vn-border"><div class="card-head vn-bg"><div><span class="vn-c" style="font-size:16px;font-weight:700">Summer Special</span><span class="code-tag" style="background:#3960a0">SUM26T</span></div><span style="font-size:11px;color:#777">Excl IN/CN/ME/SEA</span></div>
+      <div class="card-body"><div><div class="label">Book Window</div><div class="val" style="font-weight:600">27 Mar – 30 Apr</div></div><div><div class="label">Stay Period</div><div class="val" style="font-weight:600">14 Apr – 31 Oct</div></div><div><div class="label">Room Discounts</div><div class="val">25% beach / 35% pool / 25% water / 35% suites</div></div><div><div class="label">AI Supplements</div><div class="val">$60 AI / $115 PAI</div></div><div class="full"><div class="label">Transfer Deal</div><div class="val vn-c" style="font-weight:600">2-Way Free Speedboat (14 Apr–10 May) → 1-Way (10 May–31 Oct)</div></div><div><div class="label">Kids</div><div class="val">Up to 2 kids free</div></div><div><div class="label">Extras</div><div class="val" style="font-size:12px;color:#666">Kids Stay & Eat Free · Complimentary services</div></div></div></div>
+  </div>
+
+  <!-- Agent Specials -->
+  <div class="section" style="border-color:#d5c8e8;margin-top:24px"><div class="section-head" style="background:#f4f0fa;color:#6b4d9e">🤝 Agent Specials (All Resorts)</div>
+    <div class="section-body">
+      <div style="margin-bottom:8px"><strong>Complimentary:</strong> Airport meet & greet, welcome drink, Wi-Fi, land sports, gym, 1L water/pax/day</div>
+      <div style="margin-bottom:8px"><strong>Honeymoon:</strong> Sparkling wine + fruit basket · <strong>Anniversary:</strong> Sparkling wine + cake · <strong>Birthday:</strong> Cake + wine</div>
+      <div style="margin-bottom:8px"><strong>Kids Stay & Eat Free:</strong> Up to 2 children under 12 sharing with parents. 4 kids in 2BR villas.</div>
+      <div class="info"><strong style="color:#b8860b">💡</strong> All rates non-commissionable, FB meal plan, incl SC+T-GST. Green Tax $12/pax/night. Extra Adult $200/night, Child $100/night.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB 2: RATES ═══ -->
+
+<div class="panel" id="p2">
+  <div class="resort-chips">
+    <label for="r2-ri" class="ri">Royal Island</label>
+    <label for="r2-vp" class="vp">Villa Park</label>
+    <label for="r2-vn" class="vn">Villa Nautica</label>
+  </div>
+
+  <!-- RI Rates -->
+  <div class="ri-content resort-content">
+    <h3 class="ri-c" style="margin-bottom:12px">Royal Island — Contract & Offer Rates (USD/room/night, FB)</h3>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Room Category</th><th>View</th><th style="text-align:right">Shoulder</th><th style="text-align:right">Peak</th><th style="text-align:right">High</th><th style="text-align:right">Low</th><th style="text-align:center">Disc</th><th style="text-align:right">WFL (High)</th><th style="text-align:right">SUM (Shoulder)</th><th style="text-align:right">SUM (Low)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Beach Villa</strong></td><td>Beach</td><td class="tdr">$417</td><td class="tdr">$769</td><td class="tdr">$578</td><td class="tdr">$375</td><td style="text-align:center"><span class="disc" style="background:#e8f3ef;color:#1a7a5e">25%</span></td><td class="tdr"><span class="strike">$578</span><span class="ri-c">$434</span></td><td class="tdr"><span class="strike">$417</span><span class="ri-c">$313</span></td><td class="tdr"><span class="strike">$375</span><span class="ri-c">$281</span></td></tr>
+        <tr><td><strong>Sunset Beach Villa</strong></td><td>Beach</td><td class="tdr">$447</td><td class="tdr">$815</td><td class="tdr">$609</td><td class="tdr">$403</td><td style="text-align:center"><span class="disc" style="background:#e8f3ef;color:#1a7a5e">25%</span></td><td class="tdr"><span class="strike">$609</span><span class="ri-c">$457</span></td><td class="tdr"><span class="strike">$447</span><span class="ri-c">$335</span></td><td class="tdr"><span class="strike">$403</span><span class="ri-c">$302</span></td></tr>
+        <tr><td><strong>Beach Pool Villa</strong></td><td>Beach</td><td class="tdr">$694</td><td class="tdr">$1,187</td><td class="tdr">$797</td><td class="tdr">$625</td><td style="text-align:center"><span class="disc" style="background:#e8f3ef;color:#1a7a5e">25%</span></td><td class="tdr"><span class="strike">$797</span><span class="ri-c">$598</span></td><td class="tdr"><span class="strike">$694</span><span class="ri-c">$521</span></td><td class="tdr"><span class="strike">$625</span><span class="ri-c">$469</span></td></tr>
+        <tr><td><strong>2BR Family Beach Villa</strong></td><td>Beach</td><td class="tdr">$1,099</td><td class="tdr">$2,093</td><td class="tdr">$1,536</td><td class="tdr">$989</td><td style="text-align:center"><span class="disc" style="background:#e8f3ef;color:#1a7a5e">25%</span></td><td class="tdr"><span class="strike">$1,536</span><span class="ri-c">$1,152</span></td><td class="tdr"><span class="strike">$1,099</span><span class="ri-c">$824</span></td><td class="tdr"><span class="strike">$989</span><span class="ri-c">$742</span></td></tr>
+        <tr><td><strong>2BR Beach Pool Res.</strong></td><td>Beach</td><td class="tdr">$2,430</td><td class="tdr">$3,779</td><td class="tdr">$2,553</td><td class="tdr">$2,187</td><td style="text-align:center"><span class="disc" style="background:#e8f3ef;color:#1a7a5e">25%</span></td><td class="tdr"><span class="strike">$2,553</span><span class="ri-c">$1,915</span></td><td class="tdr"><span class="strike">$2,430</span><span class="ri-c">$1,823</span></td><td class="tdr"><span class="strike">$2,187</span><span class="ri-c">$1,640</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="supp-grid">
+      <div class="section" style="margin-top:0"><div class="section-head" style="background:#faf8f5;font-size:12px">Contract Supplements (/person/day)</div><table><tr><td>AI</td><td class="tdr">$95</td><td>Child</td><td class="tdr">$47.50</td></tr><tr><td>Premium AI</td><td class="tdr">$160</td><td>Child</td><td class="tdr">$80</td></tr></table></div>
+      <div class="section ri-border" style="margin-top:0"><div class="section-head ri-bg" style="font-size:12px" class="ri-c">Offer Supplements (/person/day)</div><table><tr><td>AI (Offer)</td><td class="tdr ri-c"><strong>$60</strong></td><td>Saving</td><td class="tdr" style="color:#1a7a5e">$35</td></tr><tr><td>PAI (Offer)</td><td class="tdr ri-c"><strong>$125</strong></td><td>Saving</td><td class="tdr" style="color:#1a7a5e">$35</td></tr></table></div>
+    </div>
+  </div>
+
+  <!-- VP Rates -->
+  <div class="vp-content resort-content">
+    <h3 class="vp-c" style="margin-bottom:12px">Villa Park — Contract & Offer Rates (USD/room/night, FB)</h3>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Room Category</th><th>View</th><th style="text-align:right">Shoulder</th><th style="text-align:right">High</th><th style="text-align:right">Low</th><th style="text-align:center">WFL%</th><th style="text-align:center">SUM%</th><th style="text-align:right">SUM (Shoulder)</th><th style="text-align:right">SUM (Low)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Sun Villa</strong></td><td>Garden</td><td class="tdr">$293</td><td class="tdr">$487</td><td class="tdr">$263</td><td style="text-align:center"><span class="disc" style="background:#fef0e2;color:#c06518">20%</span></td><td style="text-align:center"><span class="disc" style="background:#fef0e2;color:#c06518">25%</span></td><td class="tdr"><span class="strike">$293</span><span class="vp-c">$220</span></td><td class="tdr"><span class="strike">$263</span><span class="vp-c">$197</span></td></tr>
+        <tr><td><strong>Beach Villa</strong></td><td>Beach</td><td class="tdr">$303</td><td class="tdr">$501</td><td class="tdr">$273</td><td style="text-align:center"><span class="disc" style="background:#fef0e2;color:#c06518">20%</span></td><td style="text-align:center"><span class="disc" style="background:#fef0e2;color:#c06518">25%</span></td><td class="tdr"><span class="strike">$303</span><span class="vp-c">$227</span></td><td class="tdr"><span class="strike">$273</span><span class="vp-c">$205</span></td></tr>
+        <tr><td><strong>Lagoon Beach Pool Villa</strong></td><td>Beach</td><td class="tdr">$694</td><td class="tdr">$797</td><td class="tdr">$625</td><td style="text-align:center"><span class="disc" style="background:#e8f3ef;color:#1a7a5e">35%</span></td><td style="text-align:center"><span class="disc" style="background:#e8f3ef;color:#1a7a5e">35%</span></td><td class="tdr"><span class="strike">$694</span><span class="vp-c">$451</span></td><td class="tdr"><span class="strike">$625</span><span class="vp-c">$406</span></td></tr>
+        <tr><td><strong>Beach Pool Villa</strong></td><td>Beach</td><td class="tdr">$784</td><td class="tdr">$887</td><td class="tdr">$706</td><td style="text-align:center"><span class="disc" style="background:#e8f3ef;color:#1a7a5e">35%</span></td><td style="text-align:center"><span class="disc" style="background:#e8f3ef;color:#1a7a5e">35%</span></td><td class="tdr"><span class="strike">$784</span><span class="vp-c">$510</span></td><td class="tdr"><span class="strike">$706</span><span class="vp-c">$459</span></td></tr>
+        <tr><td><strong>Water Villa</strong></td><td>Ocean</td><td class="tdr">$535</td><td class="tdr">$693</td><td class="tdr">$482</td><td style="text-align:center"><span class="disc" style="background:#fef0e2;color:#c06518">30%</span></td><td style="text-align:center"><span class="disc" style="background:#fef0e2;color:#c06518">30%</span></td><td class="tdr"><span class="strike">$535</span><span class="vp-c">$375</span></td><td class="tdr"><span class="strike">$482</span><span class="vp-c">$337</span></td></tr>
+        <tr><td><strong>2BR Beach Pool House</strong></td><td>Beach</td><td class="tdr">$2,737</td><td class="tdr">$2,866</td><td class="tdr">$2,463</td><td style="text-align:center"><span class="disc" style="background:#e8f3ef;color:#1a7a5e">35%</span></td><td style="text-align:center"><span class="disc" style="background:#e8f3ef;color:#1a7a5e">35%</span></td><td class="tdr"><span class="strike">$2,737</span><span class="vp-c">$1,779</span></td><td class="tdr"><span class="strike">$2,463</span><span class="vp-c">$1,601</span></td></tr>
+      </tbody>
+    </table></div>
+    <div style="font-size:11px;color:#999;margin-top:8px">Showing key categories. Full 16-category list in Excel download.</div>
+    <div class="supp-grid">
+      <div class="section" style="margin-top:0"><div class="section-head" style="background:#faf8f5;font-size:12px">Contract Supplements</div><table><tr><td>AI</td><td class="tdr">$95</td><td>Child</td><td class="tdr">$47.50</td></tr><tr><td>Dine Around PAI</td><td class="tdr">$150</td><td>Child</td><td class="tdr">$75</td></tr></table></div>
+      <div class="section vp-border" style="margin-top:0"><div class="section-head vp-bg" style="font-size:12px">Offer Supplements</div><table><tr><td>AI (Offer)</td><td class="tdr vp-c"><strong>$60</strong></td><td>Saving</td><td class="tdr" style="color:#1a7a5e">$35</td></tr><tr><td>PAI (Offer)</td><td class="tdr vp-c"><strong>$115</strong></td><td>Saving</td><td class="tdr" style="color:#1a7a5e">$35</td></tr></table></div>
+    </div>
+  </div>
+
+  <!-- VN Rates -->
+  <div class="vn-content resort-content">
+    <h3 class="vn-c" style="margin-bottom:12px">Villa Nautica — Contract & Offer Rates (USD/room/night, FB)</h3>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Room Category</th><th>View</th><th style="text-align:right">Shoulder</th><th style="text-align:right">High</th><th style="text-align:right">Low</th><th style="text-align:center">WFL%</th><th style="text-align:center">SUM%</th><th style="text-align:right">SUM (Shoulder)</th><th style="text-align:right">SUM (Low)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Beach Villa</strong></td><td>Beach</td><td class="tdr">$413</td><td class="tdr">$580</td><td class="tdr">$372</td><td style="text-align:center"><span class="disc" style="background:#e8eff9;color:#3960a0">25%</span></td><td style="text-align:center"><span class="disc" style="background:#e8eff9;color:#3960a0">25%</span></td><td class="tdr"><span class="strike">$413</span><span class="vn-c">$310</span></td><td class="tdr"><span class="strike">$372</span><span class="vn-c">$279</span></td></tr>
+        <tr><td><strong>Deluxe Beach Pool Villa</strong></td><td>Beach</td><td class="tdr">$784</td><td class="tdr">$887</td><td class="tdr">$706</td><td style="text-align:center"><span class="disc" style="background:#e8eff9;color:#3960a0">35%</span></td><td style="text-align:center"><span class="disc" style="background:#e8eff9;color:#3960a0">35%</span></td><td class="tdr"><span class="strike">$784</span><span class="vn-c">$510</span></td><td class="tdr"><span class="strike">$706</span><span class="vn-c">$459</span></td></tr>
+        <tr><td><strong>Oceanfront Pool Villa</strong></td><td>Ocean</td><td class="tdr">$882</td><td class="tdr">$985</td><td class="tdr">$794</td><td style="text-align:center"><span class="disc" style="background:#e8eff9;color:#3960a0">35%</span></td><td style="text-align:center"><span class="disc" style="background:#e8eff9;color:#3960a0">35%</span></td><td class="tdr"><span class="strike">$882</span><span class="vn-c">$573</span></td><td class="tdr"><span class="strike">$794</span><span class="vn-c">$516</span></td></tr>
+        <tr><td><strong>Water Villa</strong></td><td>Ocean</td><td class="tdr">$843</td><td class="tdr">$955</td><td class="tdr">$759</td><td style="text-align:center"><span class="disc" style="background:#e8eff9;color:#3960a0">30%</span></td><td style="text-align:center"><span class="disc" style="background:#e8eff9;color:#3960a0">25%</span></td><td class="tdr"><span class="strike">$843</span><span class="vn-c">$632</span></td><td class="tdr"><span class="strike">$759</span><span class="vn-c">$569</span></td></tr>
+        <tr><td><strong>Water Villa w/ Whirlpool</strong></td><td>Ocean</td><td class="tdr">$941</td><td class="tdr">$1,052</td><td class="tdr">$847</td><td style="text-align:center"><span class="disc" style="background:#e8eff9;color:#3960a0">30%</span></td><td style="text-align:center"><span class="disc" style="background:#e8eff9;color:#3960a0">25%</span></td><td class="tdr"><span class="strike">$941</span><span class="vn-c">$706</span></td><td class="tdr"><span class="strike">$847</span><span class="vn-c">$635</span></td></tr>
+        <tr><td><strong>1BR Ocean Suite w/ Pool</strong></td><td>Ocean</td><td class="tdr">$1,743</td><td class="tdr">$1,829</td><td class="tdr">$1,569</td><td style="text-align:center"><span class="disc" style="background:#e8eff9;color:#3960a0">35%</span></td><td style="text-align:center"><span class="disc" style="background:#e8eff9;color:#3960a0">35%</span></td><td class="tdr"><span class="strike">$1,743</span><span class="vn-c">$1,133</span></td><td class="tdr"><span class="strike">$1,569</span><span class="vn-c">$1,020</span></td></tr>
+        <tr><td><strong>2BR Ocean Suite w/ Pool</strong></td><td>Ocean</td><td class="tdr">$4,133</td><td class="tdr">$4,348</td><td class="tdr">$3,720</td><td style="text-align:center"><span class="disc" style="background:#e8eff9;color:#3960a0">35%</span></td><td style="text-align:center"><span class="disc" style="background:#e8eff9;color:#3960a0">35%</span></td><td class="tdr"><span class="strike">$4,133</span><span class="vn-c">$2,686</span></td><td class="tdr"><span class="strike">$3,720</span><span class="vn-c">$2,418</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="supp-grid">
+      <div class="section" style="margin-top:0"><div class="section-head" style="background:#faf8f5;font-size:12px">Contract Supplements</div><table><tr><td>AI</td><td class="tdr">$95</td><td>Child</td><td class="tdr">$47.50</td></tr><tr><td>Dine Around PAI</td><td class="tdr">$150</td><td>Child</td><td class="tdr">$75</td></tr></table></div>
+      <div class="section vn-border" style="margin-top:0"><div class="section-head vn-bg" style="font-size:12px">Offer Supplements</div><table><tr><td>AI (Offer)</td><td class="tdr vn-c"><strong>$60</strong></td><td>Saving</td><td class="tdr" style="color:#1a7a5e">$35</td></tr><tr><td>PAI (Offer)</td><td class="tdr vn-c"><strong>$115</strong></td><td>Saving</td><td class="tdr" style="color:#1a7a5e">$35</td></tr></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB 3: TRANSFERS ═══ -->
+
+<div class="panel" id="p3">
+  <div class="resort-chips">
+    <label for="r3-ri" class="ri">Royal Island</label>
+    <label for="r3-vp" class="vp">Villa Park</label>
+    <label for="r3-vn" class="vn">Villa Nautica</label>
+  </div>
+
+  <div class="ri-content resort-content">
+    <div class="trf-grid">
+      <div class="section" style="margin-top:0"><div class="section-head" style="background:#faf8f5;font-size:13px">Contract Transfer Rates (RT/person)</div><table><thead><tr><th>Mode</th><th style="text-align:right">Adult</th><th style="text-align:right">Child</th></tr></thead><tbody><tr><td>Domestic Flight</td><td class="tdr">$400</td><td class="tdr">$200</td></tr><tr><td>Seaplane</td><td class="tdr">$550</td><td class="tdr">$275</td></tr></tbody></table><div style="padding:8px 12px;font-size:11px;color:#777">20min flight + 10min speedboat / 35min seaplane</div></div>
+      <div class="section ri-border" style="margin-top:0"><div class="section-head ri-bg" style="font-size:13px">Transfer Deals</div><div style="padding:12px"><div class="trf-deal"><div style="font-weight:700;font-size:12px">Winter Flash <span style="color:#999;font-size:10px">(WFLSZ)</span></div><div class="ri-c" style="font-weight:600;font-size:12px">Two-Way Free Domestic (MLOS 7N)</div><div style="font-size:10px;color:#999;margin-top:4px">Up to 2A+2C (1BR) / 4A+2C (2BR)</div></div><div class="trf-deal"><div style="font-weight:700;font-size:12px">Summer Special <span style="color:#999;font-size:10px">(SUM26T)</span></div><div class="ri-c" style="font-weight:600;font-size:12px">Two-Way Free Domestic (MLOS 7N, 14 Apr – 31 Oct)</div><div style="font-size:10px;color:#999;margin-top:4px">Up to 2A+2C (1BR) / 4A+2C (2BR)</div></div></div></div>
+    </div>
+  </div>
+
+  <div class="vp-content resort-content">
+    <div class="trf-grid">
+      <div class="section" style="margin-top:0"><div class="section-head" style="background:#faf8f5;font-size:13px">Contract Transfer Rates (RT/person)</div><table><thead><tr><th>Mode</th><th style="text-align:right">Adult</th><th style="text-align:right">Child</th></tr></thead><tbody><tr><td>Domestic Flight</td><td class="tdr">$400</td><td class="tdr">$200</td></tr><tr><td>Seaplane</td><td class="tdr">$550</td><td class="tdr">$275</td></tr></tbody></table><div style="padding:8px 12px;font-size:11px;color:#777">20min flight + 5min speedboat / 35min seaplane</div></div>
+      <div class="section vp-border" style="margin-top:0"><div class="section-head vp-bg" style="font-size:13px">Transfer Deals</div><div style="padding:12px"><div class="trf-deal"><div style="font-weight:700;font-size:12px">Winter Flash <span style="color:#999;font-size:10px">(WFLSX)</span></div><div class="vp-c" style="font-weight:600;font-size:12px">One-Way Free Domestic (MLOS 7N) + Seaplane $350 RT</div></div><div class="trf-deal"><div style="font-weight:700;font-size:12px">Easter Transfer <span style="color:#999;font-size:10px">(TRF2)</span></div><div class="vp-c" style="font-weight:600;font-size:12px">Two-Way Free Domestic (MLOS 7N) + Seaplane $350 RT</div><div style="font-size:10px;color:#999;margin-top:4px">Combinable with Winter Flash · Children 50%</div></div><div class="trf-deal"><div style="font-weight:700;font-size:12px">Summer Special <span style="color:#999;font-size:10px">(SUM26T)</span></div><div class="vp-c" style="font-weight:600;font-size:12px">One-Way Free Domestic (MLOS 7N, 14 Apr – 31 Oct)</div></div></div></div>
+    </div>
+  </div>
+
+  <div class="vn-content resort-content">
+    <div class="trf-grid">
+      <div class="section" style="margin-top:0"><div class="section-head" style="background:#faf8f5;font-size:13px">Contract Transfer Rates (RT/person)</div><table><thead><tr><th>Mode</th><th style="text-align:right">Adult</th><th style="text-align:right">Child</th></tr></thead><tbody><tr><td>Speedboat</td><td class="tdr">$185</td><td class="tdr">$92.50</td></tr></tbody></table><div style="padding:8px 12px;font-size:11px;color:#777">Speedboat from Male' Airport</div></div>
+      <div class="section vn-border" style="margin-top:0"><div class="section-head vn-bg" style="font-size:13px">Transfer Deals</div><div style="padding:12px"><div class="trf-deal"><div style="font-weight:700;font-size:12px">Winter Flash <span style="color:#999;font-size:10px">(WFLSZ)</span></div><div class="vn-c" style="font-weight:600;font-size:12px">Two-Way Free Speedboat (MLOS 7N)</div></div><div class="trf-deal"><div style="font-weight:700;font-size:12px">Summer Special <span style="color:#999;font-size:10px">(SUM26T)</span></div><div class="vn-c" style="font-weight:600;font-size:12px">2-Way Free Speedboat (14 Apr–10 May) → 1-Way (10 May–31 Oct)</div></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB 4: AGENT DEALS ═══ -->
+
+<div class="panel" id="p4">
+  <div class="section" style="border-color:#c5d5e8;margin-top:0"><div class="section-head" style="background:#f0f4fa;color:#2c5282">🏷️ Agent-Specific Rate Deals <span style="font-size:10px;color:#999;font-weight:400;margin-left:12px">From Rate Calendar 2425</span></div>
+    <div style="padding:16px 20px">
+      <div style="font-size:11px;color:#666;margin-bottom:12px">Extra discounts on room rates applied <strong>on top of</strong> standard offer discounts (WFL/SUM).</div>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Agent / Segment</th><th style="text-align:center">Extra Disc</th><th>Code</th><th>Properties</th><th>Special Conditions</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Villa Holidays (VHT)</strong></td><td style="text-align:center"><span class="disc" style="background:#f5f3ef;color:#555">Master</span></td><td style="font-family:monospace;color:#666">MF</td><td style="color:#777">VN, VP, RI</td><td style="font-size:11px;color:#888">TRF: Min LOS 4N (not 7N). Seaplane special codes for VP.</td></tr>
+          <tr><td><strong>Vtours</strong></td><td style="text-align:center"><span class="disc" style="background:#f5f3ef;color:#555">Master</span></td><td style="font-family:monospace;color:#666">VT</td><td style="color:#777">VN, VP, RI</td><td style="font-size:11px;color:#888">Same base rate. Villa Holidays umbrella.</td></tr>
+          <tr><td><strong>DNATA</strong></td><td style="text-align:center"><span class="disc" style="background:#fef0e2;color:#c06518">+5% RB</span></td><td style="font-family:monospace;color:#666">DN</td><td style="color:#777">VN, VP, RI</td><td style="font-size:11px;color:#888">Transfer without pax restriction. Rate Break 5%.</td></tr>
+          <tr><td><strong>DNATA + Extra 5%</strong></td><td style="text-align:center"><span class="disc" style="background:#e4f4ed;color:#1a7a5e">+10%</span></td><td style="font-family:monospace;color:#666">DN5</td><td style="color:#777">VP, VN</td><td style="font-size:11px;color:#888">Double rate break (5%+5%). Summer only.</td></tr>
+          <tr><td><strong>Desert Gate</strong></td><td style="text-align:center"><span class="disc" style="background:#fef0e2;color:#c06518">+5%</span></td><td style="font-family:monospace;color:#666">M5</td><td style="color:#777">VN, VP, RI</td><td style="font-size:11px;color:#888">5% on room rates on top of offer.</td></tr>
+          <tr><td><strong>Exotismes</strong></td><td style="text-align:center"><span class="disc" style="background:#f5f3ef;color:#555">+3%</span></td><td style="font-family:monospace;color:#666">M3</td><td style="color:#777">VN, VP, RI</td><td style="font-size:11px;color:#888">French market. 3% extra.</td></tr>
+          <tr><td><strong>One Planet / Jungle Tribe</strong></td><td style="text-align:center"><span class="disc" style="background:#fef0e2;color:#c06518">+5%</span></td><td style="font-family:monospace;color:#666">M5</td><td style="color:#777">RI, VN</td><td style="font-size:11px;color:#888">RI: Extra 15% flash on Summer (X5, May–Oct).</td></tr>
+          <tr><td><strong>Hummingbird Heymaa</strong></td><td style="text-align:center"><span class="disc" style="background:#fef0e2;color:#c06518">+5%</span></td><td style="font-family:monospace;color:#666">MD</td><td style="color:#777">VN, VP, RI</td><td style="font-size:11px;color:#888">UK + Eastern European markets.</td></tr>
+          <tr><td><strong>FS Travel (Kazakh)</strong></td><td style="text-align:center"><span class="disc" style="background:#f5f3ef;color:#555">+3%</span></td><td style="font-family:monospace;color:#666">M3</td><td style="color:#777">VN, RI</td><td style="font-size:11px;color:#888">SCAT charter flights. Stay: Jun–Aug.</td></tr>
+          <tr><td><strong>TUI Central (Destimo)</strong></td><td style="text-align:center"><span class="disc" style="background:#f5f3ef;color:#555">Special</span></td><td style="font-family:monospace;color:#666">ED</td><td style="color:#777">VN, VP</td><td style="font-size:11px;color:#888">AI discounted supplement. Kids via TUI system.</td></tr>
+          <tr><td><strong>TUI UK / Nordic</strong></td><td style="text-align:center"><span class="disc" style="background:#f5f3ef;color:#555">Special</span></td><td style="font-family:monospace;color:#666">MT/ET</td><td style="color:#777">VN, VP</td><td style="font-size:11px;color:#888">FB=AI Free Upgrade (UKFLS). No transfer offer.</td></tr>
+          <tr><td><strong>DerTour brands</strong></td><td style="text-align:center"><span class="disc" style="background:#f5f3ef;color:#555">Varies</span></td><td style="font-family:monospace;color:#666">MS/MD/MI</td><td style="color:#777">VN, VP, RI</td><td style="font-size:11px;color:#888">Transfer without night/pax restriction. SGL codes.</td></tr>
+          <tr><td><strong>Make My Trip</strong></td><td style="text-align:center"><span class="disc" style="background:#fef0e2;color:#c06518">+5%</span></td><td style="font-family:monospace;color:#666">MD</td><td style="color:#777">VP, VN, RI</td><td style="font-size:11px;color:#888">India market.</td></tr>
+          <tr><td><strong>+7% agents</strong></td><td style="text-align:center"><span class="disc" style="background:#fef0e2;color:#c06518">+7%</span></td><td style="font-family:monospace;color:#666">M7</td><td style="color:#777">All</td><td style="font-size:11px;color:#888">Higher tier rate break.</td></tr>
+          <tr><td><strong>+8% agents</strong></td><td style="text-align:center"><span class="disc" style="background:#e4f4ed;color:#1a7a5e">+8%</span></td><td style="font-family:monospace;color:#666">M8</td><td style="color:#777">All</td><td style="font-size:11px;color:#888">Top tier for volume partners.</td></tr>
+          <tr><td><strong>+15% agents</strong></td><td style="text-align:center"><span class="disc" style="background:#e4f4ed;color:#1a7a5e">+15%</span></td><td style="font-family:monospace;color:#666">X5</td><td style="color:#777">VP</td><td style="font-size:11px;color:#888">Maximum rate break. Summer only.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="info"><strong style="color:#b8860b">💡 Rate Code Logic:</strong> MV = Master, M1–M9 = +1% to +9%, MX = +10%, X1–X5 = +11% to +15%. Example: <code style="background:#f0ede8;padding:1px 4px;border-radius:3px">M5WFLSX-FB/AI/PA</code> = Winter Flash + 5% Desert Gate.</div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+<!-- ═══ TAB 5: ADVANCED RATE FINDER ═══ -->
+<div class="panel" id="p5">
+<div class="finder-wrap">
+
+<!-- SEARCH FORM -->
+<div class="finder-form">
+  <div class="ff"><label>Check-in</label><input type="date" id="f-ci" value="2026-04-20" min="2025-11-01" max="2026-10-31" onchange="onCiChange()"></div>
+  <div class="ff"><label>Nights</label><select id="f-nights" onchange="onNightsChange()"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option  selected>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option></select></div>
+  <div class="ff"><label>Check-out</label><input type="date" id="f-co" value="2026-04-27" onchange="onCoChange()"></div>
+  <div class="ff"><label>Adults</label><select id="f-adt"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+  <div class="ff"><label>Children (2-11y)</label><select id="f-chd"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+  <div class="ff"><label>Rooms</label><select id="f-rooms"><option selected>1</option><option>2</option><option>3</option></select></div>
+  <div class="ff"><label>Sort</label><select id="f-sort"><option value="price">Lowest Price</option><option value="resort">By Resort</option><option value="size">Room Size</option><option value="pn">Per Night</option></select></div>
+  <button class="search-btn" onclick="doSearch()">🔍 Search All</button>
+</div>
+
+<!-- COMPARE BAR -->
+<div id="compare-bar" style="display:none;padding:10px 16px;background:#1a1a1a;border-radius:10px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+  <div style="color:#fff;font-size:12px;font-weight:600"><span id="compare-count">0</span> rooms selected for comparison</div>
+  <div style="display:flex;gap:8px">
+    <button onclick="showCompare()" style="padding:6px 16px;background:#1a7a5e;color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">📊 Compare</button>
+    <button onclick="generateQuote()" style="padding:6px 16px;background:#3960a0;color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">📄 Quick Quote</button>
+    <button onclick="clearCompare()" style="padding:6px 16px;background:#555;color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">✕ Clear</button>
+  </div>
+</div>
+
+<div id="filter-bar" style="display:none"></div>
+<div id="search-summary" style="display:none"></div>
+<div id="results"><div class="no-res">Enter your travel dates and click Search to find rates across all Villa Resorts properties</div></div>
+<div id="compare-modal" style="display:none"></div>
+<div id="quote-modal" style="display:none"></div>
+</div>
+</div>
+
+<style>
+.cmp-check{width:16px;height:16px;cursor:pointer;accent-color:#1a7a5e}
+.sea-upgrade{margin-top:6px;padding:6px 10px;background:#fff8e6;border-radius:6px;border:1px solid #eed9a0;font-size:10px;color:#b8860b}
+.multi-suggest{margin:12px 0;padding:12px 16px;background:#f0f4fa;border:1px solid #c5d5e8;border-radius:10px;font-size:12px;color:#2c5282}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:#fff;border-radius:16px;max-width:900px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-head{padding:16px 24px;border-bottom:1px solid #e2ddd6;display:flex;justify-content:space-between;align-items:center}
+.modal-body{padding:24px}
+.modal-close{background:none;border:none;font-size:24px;cursor:pointer;color:#999}
+.quote-comments{width:100%;padding:12px;border:1.5px solid #e2ddd6;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;min-height:80px;resize:vertical;margin-top:8px}
+.quote-actions{display:flex;gap:8px;margin-top:16px}
+.quote-btn{padding:10px 20px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;border:none}
+</style>
+
+<script>
+const D={
+  RI:{n:"Royal Island",c:"#1a7a5e",l:"#e4f4ed",loc:"Baa Atoll",trfMode:"Dom. Flight / Seaplane",
+    seasons:[{n:"Shoulder",s:"2025-11-01",e:"2025-12-23"},{n:"Shoulder",s:"2026-04-14",e:"2026-05-10"},{n:"Shoulder",s:"2026-08-01",e:"2026-08-31"},{n:"Shoulder",s:"2026-10-01",e:"2026-10-31"},{n:"Peak",s:"2025-12-24",e:"2026-01-10"},{n:"High",s:"2026-01-11",e:"2026-04-13"},{n:"Low",s:"2026-05-11",e:"2026-07-31"},{n:"Low",s:"2026-09-01",e:"2026-09-30"}],
+    rooms:[
+      {cat:"Beach Villa",cls:"Beach",v:"Beach",sz:57,mx:3,sh:417,pk:769,hi:578,lo:375,wfl:25,sum:25},
+      {cat:"Sunset Beach Villa",cls:"Beach",v:"Beach",sz:57,mx:3,sh:447,pk:815,hi:609,lo:403,wfl:25,sum:25},
+      {cat:"Beach Pool Villa",cls:"Beach Pool",v:"Beach",sz:125,mx:3,sh:694,pk:1187,hi:797,lo:625,wfl:25,sum:25},
+      {cat:"2BR Family Beach Villa",cls:"2 Bedroom",v:"Beach",sz:114,mx:6,sh:1099,pk:2093,hi:1536,lo:989,wfl:25,sum:25},
+      {cat:"2BR Beach Pool Residence",cls:"2 Bedroom",v:"Beach",sz:257,mx:6,sh:2430,pk:3779,hi:2553,lo:2187,wfl:25,sum:25},
+    ],
+    sup:{ai:95,pai:160,aiC:47.5,paiC:80},oSup:{ai:60,pai:125,aiC:30,paiC:62.5},ea:200,ec:100,
+    trf:[{m:"Domestic Flight",a:400,c:200},{m:"Seaplane",a:550,c:275}],
+    offers:[{n:"Winter Flash",cd:"WFLSZ",bS:"2026-03-11",bE:"2026-04-13",sS:"2026-03-11",sE:"2026-04-13",tr:"2-Way Free Domestic (MLOS 7N)"},{n:"Summer Special",cd:"SUM26T",bS:"2026-03-16",bE:"2026-04-30",sS:"2026-04-14",sE:"2026-10-31",tr:"2-Way Free Domestic (MLOS 7N)"}]},
+  VP:{n:"Villa Park",c:"#c06518",l:"#fef0e2",loc:"South Ari Atoll",trfMode:"Dom. Flight / Seaplane",
+    seasons:[{n:"Shoulder",s:"2025-11-01",e:"2025-12-23"},{n:"Shoulder",s:"2026-04-14",e:"2026-05-10"},{n:"Shoulder",s:"2026-08-01",e:"2026-08-31"},{n:"Shoulder",s:"2026-10-01",e:"2026-10-31"},{n:"Peak",s:"2025-12-24",e:"2026-01-10"},{n:"High",s:"2026-01-11",e:"2026-04-13"},{n:"Low",s:"2026-05-11",e:"2026-07-31"},{n:"Low",s:"2026-09-01",e:"2026-09-30"}],
+    rooms:[
+      {cat:"Sun Villa",cls:"Garden",v:"Garden",sz:46,mx:3,sh:293,pk:645,hi:487,lo:263,wfl:20,sum:25},
+      {cat:"Beach Villa",cls:"Beach",v:"Beach",sz:35,mx:3,sh:303,pk:659,hi:501,lo:273,wfl:20,sum:25},
+      {cat:"Deluxe Beach Villa",cls:"Beach",v:"Beach",sz:52,mx:3,sh:315,pk:685,hi:525,lo:284,wfl:20,sum:25},
+      {cat:"Sunset Beach Villa",cls:"Beach",v:"Beach",sz:41,mx:3,sh:340,pk:714,hi:553,lo:306,wfl:20,sum:25},
+      {cat:"Sunset Deluxe Beach Villa",cls:"Beach",v:"Beach",sz:48,mx:3,sh:376,pk:739,hi:590,lo:341,wfl:20,sum:25},
+      {cat:"Lagoon Beach Villa",cls:"Beach",v:"Beach",sz:52,mx:3,sh:439,pk:774,hi:614,lo:395,wfl:20,sum:25},
+      {cat:"Beach Villa w/ Whirlpool",cls:"Beach",v:"Beach",sz:121,mx:3,sh:518,pk:902,hi:676,lo:466,wfl:20,sum:25},
+      {cat:"Lagoon Beach Pool Villa",cls:"Beach Pool",v:"Beach",sz:117,mx:3,sh:694,pk:1187,hi:797,lo:625,wfl:35,sum:35},
+      {cat:"Beach Pool Villa",cls:"Beach Pool",v:"Beach",sz:121,mx:3,sh:784,pk:1277,hi:887,lo:706,wfl:35,sum:35},
+      {cat:"Deluxe Beach Pool Villa",cls:"Beach Pool",v:"Beach",sz:170,mx:2,sh:882,pk:1375,hi:985,lo:794,wfl:35,sum:35},
+      {cat:"Water Villa",cls:"Water",v:"Ocean",sz:73,mx:3,sh:535,pk:918,hi:693,lo:482,wfl:30,sum:30},
+      {cat:"Sunset Water Villa",cls:"Water",v:"Ocean",sz:73,mx:3,sh:560,pk:1025,hi:712,lo:504,wfl:30,sum:30},
+      {cat:"2BR Family Beach Villa",cls:"2 Bedroom",v:"Beach",sz:96,mx:6,sh:895,pk:1812,hi:1405,lo:812,wfl:20,sum:25},
+      {cat:"2BR Overwater Suite",cls:"2 Bedroom",v:"Ocean",sz:201,mx:6,sh:1743,pk:2687,hi:1829,lo:1569,wfl:20,sum:25},
+      {cat:"2BR Beach Pool Villa",cls:"2 Bedroom",v:"Beach",sz:242,mx:6,sh:2105,pk:3198,hi:2205,lo:1895,wfl:35,sum:35},
+      {cat:"2BR Beach Pool House",cls:"2 Bedroom",v:"Beach",sz:465,mx:6,sh:2737,pk:4157,hi:2866,lo:2463,wfl:35,sum:35},
+    ],
+    sup:{ai:95,pai:150,aiC:47.5,paiC:75},oSup:{ai:60,pai:115,aiC:30,paiC:57.5},ea:200,ec:100,
+    trf:[{m:"Domestic Flight",a:400,c:200},{m:"Seaplane",a:550,c:275}],
+    offers:[{n:"Winter Flash",cd:"WFLSX",bS:"2026-03-01",bE:"2026-04-13",sS:"2026-03-01",sE:"2026-04-13",tr:"1-Way Free Domestic (MLOS 7N)"},{n:"Summer Special",cd:"SUM26T",bS:"2026-03-16",bE:"2026-04-30",sS:"2026-04-14",sE:"2026-10-31",tr:"1-Way Free Domestic (MLOS 7N)"}]},
+  VN:{n:"Villa Nautica",c:"#3960a0",l:"#e8eff9",loc:"North Malé Atoll",trfMode:"Speedboat",
+    seasons:[{n:"Shoulder",s:"2025-11-01",e:"2025-12-23"},{n:"Shoulder",s:"2026-04-14",e:"2026-05-10"},{n:"Shoulder",s:"2026-08-01",e:"2026-08-31"},{n:"Shoulder",s:"2026-10-01",e:"2026-10-31"},{n:"Peak",s:"2025-12-24",e:"2026-01-10"},{n:"High",s:"2026-01-11",e:"2026-04-13"},{n:"Low",s:"2026-05-11",e:"2026-07-31"},{n:"Low",s:"2026-09-01",e:"2026-09-30"}],
+    rooms:[
+      {cat:"Beach Villa",cls:"Beach",v:"Beach",sz:54,mx:3,sh:413,pk:774,hi:580,lo:372,wfl:25,sum:25},
+      {cat:"Deluxe Beach Pool Villa",cls:"Beach Pool",v:"Beach",sz:150,mx:3,sh:784,pk:1277,hi:887,lo:706,wfl:35,sum:35},
+      {cat:"Sunset Beach Pool Villa",cls:"Beach Pool",v:"Beach",sz:150,mx:3,sh:810,pk:1302,hi:912,lo:729,wfl:35,sum:35},
+      {cat:"Sunset Dlx Beach Pool Villa",cls:"Beach Pool",v:"Beach",sz:150,mx:3,sh:860,pk:1352,hi:962,lo:779,wfl:35,sum:35},
+      {cat:"Oceanfront Pool Villa",cls:"Beach Pool",v:"Ocean",sz:150,mx:3,sh:882,pk:1375,hi:985,lo:794,wfl:35,sum:35},
+      {cat:"Water Villa",cls:"Water",v:"Ocean",sz:77,mx:3,sh:843,pk:1320,hi:955,lo:759,wfl:30,sum:25},
+      {cat:"Water Villa w/ Whirlpool",cls:"Water",v:"Ocean",sz:86,mx:3,sh:941,pk:1485,hi:1052,lo:847,wfl:30,sum:25},
+      {cat:"1BR Ocean Suite w/ Pool",cls:"Water",v:"Ocean",sz:255,mx:3,sh:1743,pk:2687,hi:1829,lo:1569,wfl:35,sum:35},
+      {cat:"2BR Beach Villa w/ 2 Pools",cls:"2 Bedroom",v:"Beach",sz:300,mx:6,sh:2149,pk:3380,hi:2404,lo:1947,wfl:35,sum:35},
+      {cat:"2BR Ocean Suite w/ Pool",cls:"2 Bedroom",v:"Ocean",sz:391,mx:6,sh:4133,pk:6494,hi:4348,lo:3720,wfl:35,sum:35},
+    ],
+    sup:{ai:95,pai:150,aiC:47.5,paiC:75},oSup:{ai:60,pai:115,aiC:30,paiC:57.5},ea:200,ec:100,
+    trf:[{m:"Speedboat",a:185,c:92.5}],
+    offers:[{n:"Winter Flash",cd:"WFLSZ",bS:"2026-03-27",bE:"2026-04-13",sS:"2026-03-27",sE:"2026-04-13",tr:"2-Way Free Speedboat (MLOS 7N)"},{n:"Summer Special",cd:"SUM26T",bS:"2026-03-27",bE:"2026-04-30",sS:"2026-04-14",sE:"2026-10-31",tr:"2-Way (14Apr-10May) / 1-Way (10May-31Oct)"}]}
+};
+
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const inR=(d,s,e)=>d>=pd(s)&&d<=pd(e);
+const fm=n=>'$'+Math.round(n).toLocaleString();
+const fmD=d=>d.toISOString().split('T')[0];
+const today=new Date(2026,3,1);
+const sC={Peak:"#d4382c",High:"#c06518",Shoulder:"#2c5282",Low:"#1a7a5e"};
+
+function getSeason(r,dt){for(const s of r.seasons)if(inR(dt,s.s,s.e))return s.n;return"Shoulder"}
+function getRate(rm,sn){return sn==="Peak"?rm.pk:sn==="High"?rm.hi:sn==="Low"?rm.lo:rm.sh}
+function getOffer(r,ci){for(const o of r.offers)if(inR(today,o.bS,o.bE)&&inR(ci,o.sS,o.sE))return o;return null}
+
+function onCiChange(){const ci=document.getElementById('f-ci').value,n=+document.getElementById('f-nights').value;document.getElementById('f-co').value=fmD(new Date(pd(ci).getTime()+n*864e5));document.getElementById('f-co').min=fmD(new Date(pd(ci).getTime()+864e5))}
+function onNightsChange(){const ci=document.getElementById('f-ci').value;if(ci)document.getElementById('f-co').value=fmD(new Date(pd(ci).getTime()+(+document.getElementById('f-nights').value)*864e5))}
+function onCoChange(){const ci=document.getElementById('f-ci').value,co=document.getElementById('f-co').value;if(!ci||!co)return;let n=Math.round((pd(co)-pd(ci))/864e5);if(n<1){document.getElementById('f-co').value=fmD(new Date(pd(ci).getTime()+864e5));n=1}const sel=document.getElementById('f-nights');let found=false;for(const o of sel.options)if(+o.value===n){o.selected=true;found=true;break}if(!found){const o=document.createElement('option');o.value=n;o.text=n;o.selected=true;sel.appendChild(o)}}
+
+let allRes=[],fR=new Set(["RI","VP","VN"]),fCls="all",compared=new Set();
+
+function calcRoom(rk,r,rm,ci,nights,adt,chd,meal,numRooms){
+  const season=getSeason(r,ci);const offer=getOffer(r,ci);const base=getRate(rm,season);
+  const disc=offer?(season==="High"||season==="Peak"?rm.wfl:rm.sum):0;
+  const offerRate=Math.round(base*(1-disc/100));
+  const adtPerRoom=Math.ceil(adt/numRooms),chdPerRoom=Math.ceil(chd/numRooms);
+  const extraA=Math.max(0,adtPerRoom-2);
+  const roomPN=offerRate+extraA*r.ea+chdPerRoom*r.ec;
+  let mA=0,mC=0;
+  if(meal==="AI"){mA=offer?r.oSup.ai:r.sup.ai;mC=offer?r.oSup.aiC:r.sup.aiC}
+  else if(meal==="PAI"){mA=offer?r.oSup.pai:r.sup.pai;mC=offer?r.oSup.paiC:r.sup.paiC}
+  const freeKids=offer?Math.min(chdPerRoom,rm.mx>4?4:2):0;
+  const paidKids=Math.max(0,chdPerRoom-freeKids);
+  const mealPN=adtPerRoom*mA+paidKids*mC;
+  const perRoom=roomPN*nights+mealPN*nights+12*(adtPerRoom+chdPerRoom)*nights;
+  const totalAllRooms=perRoom*numRooms;
+  const trf=r.trf[0];const trfFree=offer&&nights>=7;
+  const trfCost=trfFree?0:(trf.a*adt+trf.c*chd)*2;
+  const seaCost=r.trf.length>1?(r.trf[1].a*adt+r.trf[1].c*chd)*2-(trfFree?0:(trf.a*adt+trf.c*chd)*2):0;
+  const grand=totalAllRooms+trfCost;
+  const grandSea=r.trf.length>1?totalAllRooms+(trfFree?0:(r.trf[1].a*adt+r.trf[1].c*chd)*2):grand;
+  return{rk,resort:r.n,color:r.c,light:r.l,loc:r.loc,room:rm.cat,cls:rm.cls,view:rm.v,size:rm.sz,maxPax:rm.mx,
+    season,base,disc,offerRate,offerName:offer?offer.n:null,offerCode:offer?offer.cd:null,trfDeal:offer?offer.tr:null,
+    roomPN,mealPN,mA,mC,freeKids,paidKids,mealLabel:meal,extraA,
+    roomTotal:roomPN*nights,mealTotal:mealPN*nights,greenTax:12*(adtPerRoom+chdPerRoom)*nights,
+    perRoom,totalAllRooms,trfCost,trfFree,grand,grandSea,seaCost:r.trf.length>1?grandSea-grand:0,
+    trf,hasSea:r.trf.length>1,seaTrf:r.trf.length>1?r.trf[1]:null,
+    nights,numRooms,adt,chd,adtPerRoom,chdPerRoom}
+}
+
+function doSearch(){
+  const ci=pd(document.getElementById('f-ci').value),nights=+document.getElementById('f-nights').value;
+  const adt=+document.getElementById('f-adt').value,chd=+document.getElementById('f-chd').value;
+  const numRooms=+document.getElementById('f-rooms').value,sortBy=document.getElementById('f-sort').value;
+  const totalPax=adt+chd;
+  allRes=[];
+  const meals=["FB","AI","PAI"];
+  for(const[rk,r]of Object.entries(D)){
+    for(const rm of r.rooms){
+      const paxPerRoom=Math.ceil(totalPax/numRooms);
+      if(paxPerRoom>rm.mx)continue;
+      const plans={};
+      for(const ml of meals)plans[ml]=calcRoom(rk,r,rm,ci,nights,adt,chd,ml,numRooms);
+      allRes.push({rk,resort:r.n,color:r.c,light:r.l,loc:r.loc,room:rm.cat,cls:rm.cls,view:rm.v,size:rm.sz,maxPax:rm.mx,
+        season:plans.FB.season,offerName:plans.FB.offerName,offerCode:plans.FB.offerCode,plans,
+        uid:rk+'_'+rm.cat.replace(/\s/g,'_'),numRooms,hasSea:plans.FB.hasSea});
+    }
+  }
+  if(sortBy==="price")allRes.sort((a,b)=>a.plans.FB.grand-b.plans.FB.grand);
+  else if(sortBy==="size")allRes.sort((a,b)=>b.size-a.size);
+  else if(sortBy==="pn")allRes.sort((a,b)=>a.plans.FB.roomPN-b.plans.FB.roomPN);
+  else allRes.sort((a,b)=>a.resort.localeCompare(b.resort)||a.plans.FB.grand-b.plans.FB.grand);
+  fR=new Set(["RI","VP","VN"]);fCls="all";compared=new Set();
+  render();
+}
+
+function toggleR(rk){if(fR.has(rk)&&fR.size>1)fR.delete(rk);else fR.add(rk);render()}
+function setCls(c){fCls=c;render()}
+function clearAll(){fR=new Set(["RI","VP","VN"]);fCls="all";render()}
+function toggleCompare(uid){if(compared.has(uid))compared.delete(uid);else compared.add(uid);updateCompareBar();render()}
+function clearCompare(){compared=new Set();updateCompareBar();render()}
+function updateCompareBar(){
+  const bar=document.getElementById('compare-bar');
+  bar.style.display=compared.size>0?'flex':'none';
+  document.getElementById('compare-count').textContent=compared.size;
+}
+
+function render(){
+  const filtered=allRes.filter(r=>fR.has(r.rk)&&(fCls==="all"||r.cls===fCls));
+  const allCls=[...new Set(allRes.map(r=>r.cls))];
+  const nights=allRes.length?allRes[0].plans.FB.nights:0;
+  const numRooms=allRes.length?allRes[0].numRooms:1;
+  const cheapFB=filtered.length?filtered.reduce((a,b)=>a.plans.FB.grand<b.plans.FB.grand?a:b):null;
+
+  // Multi-room suggestion
+  let suggest='';
+  const adt=+document.getElementById('f-adt').value,chd=+document.getElementById('f-chd').value,totalPax=adt+chd;
+  if(numRooms===1&&totalPax>3){
+    suggest=`<div class="multi-suggest">💡 <strong>Tip:</strong> ${totalPax} guests in 1 room — consider searching with <strong>2 rooms</strong> for more options, or check <strong>2 Bedroom</strong> category for family suites that fit up to 6 pax.</div>`;
+  }
+  if(numRooms>=2){
+    suggest=`<div class="multi-suggest">📦 Showing <strong>${numRooms}× rooms</strong> per option. Prices shown are <strong>total for all ${numRooms} rooms</strong>. Pax split: ~${Math.ceil(adt/numRooms)}A+${Math.ceil(chd/numRooms)}C per room.</div>`;
+  }
+
+  // Filter bar
+  let fb=`<div class="filter-row"><span style="font-size:11px;font-weight:700;color:#999;margin-right:4px">RESORT:</span>`;
+  for(const rk of["RI","VP","VN"]){const r=D[rk];fb+=`<button class="filter-chip" onclick="toggleR('${rk}')" style="${fR.has(rk)?`background:${r.c};color:#fff;border-color:${r.c}`:''}">${r.n}</button>`}
+  fb+=`<span style="margin:0 8px;color:#ddd">|</span><span style="font-size:11px;font-weight:700;color:#999;margin-right:4px">CATEGORY:</span>`;
+  fb+=`<button class="filter-chip" onclick="setCls('all')" style="${fCls==='all'?'background:#1a1a1a;color:#fff;border-color:#1a1a1a':''}">All</button>`;
+  for(const c of allCls)fb+=`<button class="filter-chip" onclick="setCls('${c}')" style="${fCls===c?'background:#1a1a1a;color:#fff;border-color:#1a1a1a':''}">${c}</button>`;
+  fb+=`<span style="margin:0 8px;color:#ddd">|</span><button class="filter-chip" onclick="clearAll()" style="border-color:#d4382c;color:#d4382c">✕ Clear Filters</button>`;
+  fb+=`<span style="margin-left:auto;font-size:12px;color:#999">${filtered.length}/${allRes.length} rooms</span></div>`;
+  document.getElementById('filter-bar').innerHTML=fb;document.getElementById('filter-bar').style.display='block';
+
+  let sm=`<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px;padding:12px 16px;background:#e4f4ed;border-radius:10px;border:1px solid #1a7a5e33;font-size:12px;color:#333">
+    <div>📅 <strong>${nights}N</strong> · ${document.getElementById('f-ci').value} → ${document.getElementById('f-co').value}</div>
+    <div>👥 <strong>${adt}A${chd>0?' + '+chd+'C':''}</strong></div>
+    <div>🚪 <strong>${numRooms} room${numRooms>1?'s':''}</strong></div>
+    ${cheapFB?`<div style="margin-left:auto;font-weight:700;color:#1a7a5e">💡 Best: ${cheapFB.resort} · ${cheapFB.room} · ${fm(cheapFB.plans.FB.grand)}</div>`:''}</div>${suggest}`;
+  document.getElementById('search-summary').innerHTML=sm;document.getElementById('search-summary').style.display='block';
+
+  if(!filtered.length){document.getElementById('results').innerHTML='<div class="no-res">No rooms match filters</div>';return}
+
+  let html='';let cur='';
+  for(const r of filtered){
+    if(r.resort!==cur){
+      if(cur)html+='</div>';cur=r.resort;
+      const fb=r.plans.FB;
+      html+=`<div class="res-card"><div class="res-head" style="background:${r.light}">
+        <div><span style="font-size:16px;font-weight:700;color:${r.color}">${r.resort}</span><span style="font-size:11px;color:#999;margin-left:8px">${r.loc}</span></div>
+        <div><span class="res-tag" style="background:${sC[r.season]}18;color:${sC[r.season]}">${r.season}</span>
+        ${r.offerName?`<span class="offer-tag" style="background:${r.color}">${r.offerName} · ${r.offerCode}</span>`:''}</div></div>
+      <div style="padding:6px 20px;background:${r.light}88;border-bottom:1px solid ${r.color}22;font-size:11px;color:#555;display:flex;gap:16px;flex-wrap:wrap">
+        <div>🚁 ${D[r.rk].trf.map(t=>t.m+': $'+t.a+'/adt').join(' · ')}</div>
+        ${r.offerName?`<div style="color:#1a7a5e;font-weight:600">✓ ${fb.trfDeal}</div>`:''}<div>💰 Green Tax: $12/pax/night</div></div>`;
+    }
+    const fb=r.plans.FB,ai=r.plans.AI,pai=r.plans.PAI;
+    const isBest=cheapFB&&r===cheapFB;const isCmp=compared.has(r.uid);
+
+    html+=`<div class="room-row" style="${isCmp?'background:#f0faf5;border-left:3px solid #1a7a5e':''}">
+      <div class="room-top"><div style="display:flex;align-items:center;gap:8px">
+        <input type="checkbox" class="cmp-check" ${isCmp?'checked':''} onchange="toggleCompare('${r.uid}')" title="Add to compare">
+        <div><span class="room-name" style="color:${r.color}">${r.room}</span>
+          ${isBest?'<span class="best-tag">BEST VALUE</span>':''}${r.cls==='2 Bedroom'?'<span class="match-tag">Family</span>':''}
+          <span style="font-size:9px;padding:2px 6px;border-radius:4px;background:#f5f3ef;color:#888;margin-left:4px">${r.cls}</span>
+          <div class="room-meta">${r.view} · ${r.size}m² · Max ${r.maxPax}pax${r.numRooms>1?' · ×'+r.numRooms+' rooms':''} · ${nights}N</div>
+        </div>
+      </div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;margin-top:10px;border-radius:8px;overflow:hidden;border:1px solid #e2ddd6">
+      ${[{p:fb,lbl:"Full Board",tag:"FB",bg:"#faf8f5"},{p:ai,lbl:"All-Inclusive",tag:"AI",bg:"#f0faf5"},{p:pai,lbl:"Premium AI",tag:"PAI",bg:"#faf5f0"}].map(({p,lbl,tag,bg})=>`
+        <div style="background:${bg};padding:12px 14px">
+          <div style="font-size:10px;font-weight:700;color:#555;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">${lbl}${r.numRooms>1?' (×'+r.numRooms+')':''}</div>
+          <div style="font-size:20px;font-weight:700;color:${r.color};margin-bottom:2px">${fm(p.grand)}</div>
+          <div style="font-size:10px;color:#999;margin-bottom:8px">${fm(Math.round(p.grand/nights))}/nt · ${fm(Math.round(p.grand/(p.adt+p.chd)))}/pax</div>
+          <div style="font-size:10.5px;color:#666;line-height:1.7">
+            <div style="display:flex;justify-content:space-between"><span>Room ${p.disc>0?'<span class="strike" style="font-size:9px">'+fm(p.base)+'</span> '+fm(p.offerRate)+' <span style="color:'+r.color+';font-size:9px">-'+p.disc+'%</span>':fm(p.base)}/nt</span><span style="font-weight:600">${fm(p.roomTotal)}${r.numRooms>1?' ×'+r.numRooms:''}  </span></div>
+            ${p.extraA>0?`<div style="font-size:9px;color:#999">+${p.extraA} extra adt × $${D[p.rk].ea}/nt</div>`:''}
+            <div style="display:flex;justify-content:space-between"><span>Meal ${tag==='FB'?'(incl)':fm(p.mA)+'/adt/day'}</span><span style="font-weight:600">${p.mealTotal>0?fm(p.mealTotal):'Incl.'}${r.numRooms>1&&p.mealTotal>0?' ×'+r.numRooms:''}</span></div>
+            ${p.freeKids>0?`<div style="font-size:9px;color:#1a7a5e">✓ ${p.freeKids} kid(s) eat free</div>`:''}
+            <div style="border-top:1px dashed #e2ddd6;margin:4px 0;padding-top:4px"></div>
+            <div style="display:flex;justify-content:space-between"><span>Green Tax</span><span>${fm(p.greenTax*r.numRooms)}</span></div>
+            <div style="font-size:9px;color:#aaa">$12 × ${p.adtPerRoom+p.chdPerRoom}pax × ${nights}N${r.numRooms>1?' × '+r.numRooms+'rm':''}</div>
+            <div style="display:flex;justify-content:space-between"><span>Transfer (${p.trf.m})</span><span style="font-weight:600">${p.trfFree?'<span style="color:#1a7a5e">FREE</span>':fm(p.trfCost)}</span></div>
+            ${p.trfFree?`<div style="font-size:9px;color:#1a7a5e">✓ ${p.trfDeal}</div><div style="font-size:9px;color:#999">Saved: ${fm((p.trf.a*p.adt+p.trf.c*p.chd)*2)} vs contract</div>`:`<div style="font-size:9px;color:#999">${fm(p.trf.a)}/adt + ${fm(p.trf.c)}/chd × 2-way</div>`}
+            ${p.hasSea?`<div class="sea-upgrade">✈️ Seaplane upgrade: <strong>+${fm(p.seaCost)}</strong> → Total: ${fm(p.grandSea)} <span style="font-size:9px">(${fm(p.seaTrf.a)}/adt + ${fm(p.seaTrf.c)}/chd RT)</span></div>`:''}
+            <div style="border-top:1px solid #ddd;margin-top:6px;padding-top:6px;display:flex;justify-content:space-between"><span style="font-weight:700">TOTAL</span><span style="font-weight:700;font-size:14px;color:${r.color}">${fm(p.grand)}</span></div>
+          </div>
+        </div>`).join('')}
+      </div></div>`;
+  }
+  if(cur)html+='</div>';
+  document.getElementById('results').innerHTML=html;
+}
+
+// ═══ COMPARE MODAL ═══
+function showCompare(){
+  const items=allRes.filter(r=>compared.has(r.uid));
+  if(items.length<2){alert('Select at least 2 rooms to compare');return}
+  let h=`<div class="modal-overlay" onclick="if(event.target===this)closeModal('compare-modal')"><div class="modal-box">
+    <div class="modal-head"><h3>📊 Room Comparison (${items.length} rooms)</h3><button class="modal-close" onclick="closeModal('compare-modal')">×</button></div>
+    <div class="modal-body"><div style="overflow-x:auto"><table style="min-width:600px">
+      <thead><tr><th></th>${items.map(r=>`<th style="text-align:center;min-width:160px"><div style="color:${r.color};font-weight:700">${r.room}</div><div style="font-size:10px;color:#999">${r.resort}</div></th>`).join('')}</tr></thead>
+      <tbody>
+        <tr><td><strong>Category</strong></td>${items.map(r=>`<td style="text-align:center"><span style="font-size:10px;padding:2px 8px;border-radius:6px;background:#f5f3ef">${r.cls}</span></td>`).join('')}</tr>
+        <tr><td><strong>Size</strong></td>${items.map(r=>`<td style="text-align:center">${r.size}m²</td>`).join('')}</tr>
+        <tr><td><strong>Max Pax</strong></td>${items.map(r=>`<td style="text-align:center">${r.maxPax}</td>`).join('')}</tr>
+        <tr><td><strong>Season</strong></td>${items.map(r=>`<td style="text-align:center;color:${sC[r.season]}">${r.season}</td>`).join('')}</tr>
+        <tr><td><strong>Offer</strong></td>${items.map(r=>`<td style="text-align:center;font-size:11px">${r.offerName||'Contract'}</td>`).join('')}</tr>
+        <tr style="background:#faf8f5"><td><strong>FB Total</strong></td>${items.map(r=>`<td style="text-align:center;font-weight:700;color:${r.color};font-size:15px">${fm(r.plans.FB.grand)}</td>`).join('')}</tr>
+        <tr style="background:#f0faf5"><td><strong>AI Total</strong></td>${items.map(r=>`<td style="text-align:center;font-weight:700;color:${r.color};font-size:15px">${fm(r.plans.AI.grand)}</td>`).join('')}</tr>
+        <tr style="background:#faf5f0"><td><strong>PAI Total</strong></td>${items.map(r=>`<td style="text-align:center;font-weight:700;color:${r.color};font-size:15px">${fm(r.plans.PAI.grand)}</td>`).join('')}</tr>
+        <tr><td><strong>Per Night (FB)</strong></td>${items.map(r=>`<td style="text-align:center">${fm(Math.round(r.plans.FB.grand/r.plans.FB.nights))}</td>`).join('')}</tr>
+        <tr><td><strong>Transfer</strong></td>${items.map(r=>`<td style="text-align:center">${r.plans.FB.trfFree?'<span style="color:#1a7a5e;font-weight:700">FREE</span>':fm(r.plans.FB.trfCost)}</td>`).join('')}</tr>
+        ${items.some(r=>r.hasSea)?`<tr><td><strong>Seaplane +</strong></td>${items.map(r=>`<td style="text-align:center">${r.hasSea?'+'+fm(r.plans.FB.seaCost):'N/A'}</td>`).join('')}</tr>`:''}
+      </tbody></table></div></div></div></div>`;
+  document.getElementById('compare-modal').innerHTML=h;document.getElementById('compare-modal').style.display='block';
+}
+
+// ═══ QUOTE GENERATOR ═══
+function generateQuote(){
+  const items=allRes.filter(r=>compared.has(r.uid));
+  if(!items.length){alert('Select rooms first using checkboxes');return}
+  const ci=document.getElementById('f-ci').value,co=document.getElementById('f-co').value;
+  const nights=+document.getElementById('f-nights').value;
+  const adt=+document.getElementById('f-adt').value,chd=+document.getElementById('f-chd').value;
+
+  let h=`<div class="modal-overlay" onclick="if(event.target===this)closeModal('quote-modal')"><div class="modal-box">
+    <div class="modal-head"><h3>📄 Quick Quote</h3><button class="modal-close" onclick="closeModal('quote-modal')">×</button></div>
+    <div class="modal-body" id="quote-content">
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="background:#fdf2f2;border:2px solid #d4382c;border-radius:8px;padding:6px 16px;display:inline-block;margin-bottom:12px"><span style="color:#d4382c;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px">⚠ FOR INTERNAL REVIEW ONLY — NOT FOR EXTERNAL CIRCULATION</span></div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:20px">Villa Resorts — Rate Quotation</h2>
+        <div style="font-size:12px;color:#999">Generated: ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;padding:12px;background:#faf8f5;border-radius:8px;font-size:12px">
+        <div><strong>Check-in:</strong> ${ci}</div><div><strong>Check-out:</strong> ${co}</div><div><strong>Nights:</strong> ${nights}</div>
+        <div><strong>Adults:</strong> ${adt}</div><div><strong>Children:</strong> ${chd}</div><div><strong>Rooms:</strong> ${items[0].numRooms}</div>
+      </div>
+      <table style="font-size:11px;margin-bottom:16px"><thead><tr><th>Resort</th><th>Room</th><th>Season</th><th>Offer</th><th style="text-align:right">FB</th><th style="text-align:right">AI</th><th style="text-align:right">PAI</th><th>Transfer</th></tr></thead><tbody>
+      ${items.map(r=>`<tr><td style="color:${r.color};font-weight:600">${r.resort}</td><td><strong>${r.room}</strong></td>
+        <td>${r.season}</td><td>${r.offerName||'Contract'}</td>
+        <td class="tdr">${fm(r.plans.FB.grand)}</td><td class="tdr">${fm(r.plans.AI.grand)}</td><td class="tdr">${fm(r.plans.PAI.grand)}</td>
+        <td style="font-size:10px">${r.plans.FB.trfFree?'FREE':'$'+r.plans.FB.trfCost}</td></tr>`).join('')}
+      </tbody></table>
+      <div style="font-size:11px;color:#999;margin-bottom:12px">Rates incl. SC+T-GST. Green Tax $12/pax/night added. Kids Stay & Eat Free applies (up to 2 under 12).</div>
+      <div style="background:#fdf2f2;border:1px solid #d4382c44;border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:10px;color:#d4382c;text-align:center;font-weight:600">CONFIDENTIAL — FOR INTERNAL REVIEW ONLY — NOT FOR EXTERNAL CIRCULATION</div>
+      <div><strong>Comments / Notes:</strong><textarea class="quote-comments" id="quote-notes" placeholder="Add any special requests, agent notes, or booking references here..."></textarea></div>
+      <div class="quote-actions">
+        <button class="quote-btn" style="background:#1a1a1a;color:#fff" onclick="printQuote()">🖨️ Print / Save PDF</button>
+        <button class="quote-btn" style="background:#3960a0;color:#fff" onclick="copyQuote()">📋 Copy to Clipboard</button>
+        <button class="quote-btn" style="background:#e2ddd6;color:#333" onclick="closeModal('quote-modal')">Close</button>
+      </div>
+    </div></div></div>`;
+  document.getElementById('quote-modal').innerHTML=h;document.getElementById('quote-modal').style.display='block';
+}
+function printQuote(){
+  // Create a new window with just the quote content for clean PDF
+  const content = document.getElementById('quote-content').innerHTML;
+  const notes = document.getElementById('quote-notes') ? document.getElementById('quote-notes').value : '';
+  const w = window.open('','_blank','width=800,height=600');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Villa Resorts - Rate Quote</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+      *{margin:0;padding:0;box-sizing:border-box}
+      body{font-family:'DM Sans',sans-serif;padding:30px 40px;color:#1a1a1a;font-size:12px}
+      h2{font-family:'Playfair Display',serif}
+      table{width:100%;border-collapse:collapse;font-size:11px;margin:12px 0}
+      th{padding:8px 10px;text-align:left;background:#faf8f5;border-bottom:2px solid #ddd;font-size:10px;font-weight:700;color:#555}
+      td{padding:6px 10px;border-bottom:1px solid #eee}
+      .tdr{text-align:right;font-weight:600;font-family:'DM Sans',monospace}
+      .quote-comments{width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;min-height:60px;font-family:'DM Sans',sans-serif;font-size:11px;white-space:pre-wrap}
+      .quote-actions{display:none}
+      @media print{body{padding:20px}}
+    </style></head><body>${content.replace(/<textarea[^>]*>.*?<\/textarea>/gs, 
+      notes ? '<div class="quote-comments">'+notes.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</div>' : '<div class="quote-comments" style="color:#aaa">No comments added</div>'
+    )}</body></html>`);
+  w.document.close();
+  setTimeout(()=>{w.print();},500);
+}
+function copyQuote(){
+  const el=document.getElementById('quote-content');
+  const range=document.createRange();range.selectNode(el);
+  window.getSelection().removeAllRanges();window.getSelection().addRange(range);
+  document.execCommand('copy');window.getSelection().removeAllRanges();
+  alert('Quote copied to clipboard!');
+}
+function closeModal(id){document.getElementById(id).innerHTML='';document.getElementById(id).style.display='none'}
+
+onCiChange();
+</script>
+</body>
+</html>
