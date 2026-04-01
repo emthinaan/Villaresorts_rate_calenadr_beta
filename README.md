@@ -1,0 +1,1 @@
+# Villaresorts_rate_calenadr_beta
